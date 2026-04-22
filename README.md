@@ -90,6 +90,7 @@ Edit `export-issues.js` line 46 to change what issues are exported:
 ### Add Custom Fields
 
 If you need additional Jira fields in the export, add them to the `fields` array in `export-issues.js`:
+Fields can be found at https://stitracking.atlassian.net/rest/api/3/field
 
 ```javascript
 const fields = [

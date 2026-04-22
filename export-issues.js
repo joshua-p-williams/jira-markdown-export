@@ -6,6 +6,7 @@ require('dotenv').config();
 
 const JIRA_URL = process.env.JIRA_URL || 'https://your-instance.atlassian.net';
 const OUTPUT_DIR = process.env.OUTPUT_DIR || './exported-issues';
+const JIRA_SEARCH_QUERY = process.env.JIRA_SEARCH_QUERY || 'assignee=currentUser()&maxResults=50';
 
 async function exportJiraIssues() {
   const browser = await chromium.launch({ headless: false });
@@ -39,11 +40,12 @@ async function exportJiraIssues() {
       'labels',
       'resolution',
       'comment',
-      'parent'
+      'parent',
+      'customfield_10001'
     ].join(',');
 
     const searchResponse = await page.request.get(
-      `${JIRA_URL}/rest/api/3/search/jql?jql=assignee=currentUser()&maxResults=50&fields=${fields}`,
+      `${JIRA_URL}/rest/api/3/search/jql?jql=${JIRA_SEARCH_QUERY}&fields=${fields}`,
       {
         headers: {
           'Accept': 'application/json',
@@ -212,6 +214,7 @@ function generateIssueMd(issue) {
     issuelinks = [],
     comment = {},
     parent,
+    customfield_10001
   } = fields;
 
   const issueType = fields.issuetype?.name || 'N/A';
@@ -221,6 +224,7 @@ function generateIssueMd(issue) {
 
 **Type:** ${issueType} | **Status:** ${status?.name || 'N/A'} | **Priority:** ${priority?.name || 'N/A'}
 **Assignee:** ${assignee?.displayName || 'Unassigned'} | **Created:** ${new Date(created).toISOString().split('T')[0]}${parentInfo}
+**Team:** ${fields.customfield_10001?.name || 'N/A'}
 
 ## Description
 ${description?.content ? descriptionToMd(description.content) : 'No description'}
